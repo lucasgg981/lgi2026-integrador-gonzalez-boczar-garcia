@@ -1,19 +1,42 @@
 # Sistema de eventos y cursos - LGI 2026
 
-Integrantes: Lucas González, Boczar y García.
+**Integrantes** · Lucas González (@lucasgg981), Tobías Boczar (@rediografia9874) y Lautaro García (@lauho).
 
-Incluye inicio y cierre de sesión, contraseñas con hash, paneles por rol, el
-módulo de eventos y consulta de cupos, la gestión de participantes y las
-inscripciones y cancelaciones, y la gestión de cuentas del personal.
+Aplicación para publicar eventos y cursos, administrar participantes y
+gestionar inscripciones. El catálogo es público y una persona puede
+registrarse, pedir un cupo y consultar sus propias inscripciones. El personal
+cuenta con paneles de administración y operación.
+
+El proyecto usa PHP con PDO, MySQL, HTML y CSS. Esta documentación corresponde
+a [v1.1.0](https://github.com/lucasgg981/lgi2026-integrador-gonzalez-boczar-garcia/releases/tag/v1.1.0).
 
 ## Preparar cada localhost
 
 Requisitos: Apache, PHP 8.1 o superior con `pdo_mysql` y MySQL 8.0.16 o superior.
 
-1. Ubicar el repositorio en `/var/www/html/lgi2026-integrador-gonzalez-boczar-garcia`.
-2. Importar `database/esquema.sql` en MySQL, por ejemplo desde phpMyAdmin.
-   Crea la base `eventos_cursos` y las tablas `usuarios`, `eventos`,
-   `participantes` e `inscripciones` sin borrar datos existentes.
+1. Clonar el release en la carpeta pública de Apache (por ejemplo, `/var/www/html`).
+
+   ```bash
+   git clone --branch v1.1.0 https://github.com/lucasgg981/lgi2026-integrador-gonzalez-boczar-garcia.git
+   cd lgi2026-integrador-gonzalez-boczar-garcia
+   ```
+
+2. Importar el esquema con un administrador de MySQL. También se puede importar
+   el archivo desde phpMyAdmin.
+
+   ```bash
+   mysql -u root -p < database/esquema.sql
+   ```
+
+   Para una conexión local al mismo servidor, este es un ejemplo de cómo crear
+   un usuario de aplicación en MySQL. Elegí una contraseña propia y usala en el
+   paso 4.
+
+   ```sql
+   CREATE USER 'lgi_eventos_app'@'localhost' IDENTIFIED BY 'ELEGIR_CONTRASENA_MYSQL';
+   GRANT SELECT, INSERT, UPDATE, DELETE, CREATE TEMPORARY TABLES
+       ON eventos_cursos.* TO 'lgi_eventos_app'@'localhost';
+   ```
 3. Copiar la configuración de ejemplo:
 
    ```bash
@@ -35,8 +58,16 @@ Requisitos: Apache, PHP 8.1 o superior con `pdo_mysql` y MySQL 8.0.16 o superior
    ```
 
    El script guarda hashes y crea las cuentas de prueba, cuatro eventos, seis
-   participantes y algunas inscripciones. Es idempotente: no duplica registros
-   ni modifica los que ya existan. Las credenciales de demostración son:
+   participantes y algunas inscripciones. Se puede ejecutar de nuevo. Para
+   cargar los mismos datos por SQL, importar `database/datos_demo.sql` una sola
+   vez en una base vacía después del esquema. El release también adjunta un
+   archivo con ambas partes.
+
+   ```bash
+   mysql -u lgi_eventos_app -p eventos_cursos < database/datos_demo.sql
+   ```
+
+   Credenciales de demostración:
 
    | Rol | Correo | Contraseña |
    | --- | --- | --- |
@@ -45,9 +76,27 @@ Requisitos: Apache, PHP 8.1 o superior con `pdo_mysql` y MySQL 8.0.16 o superior
 
 6. Abrir `http://localhost/lgi2026-integrador-gonzalez-boczar-garcia/`.
 
-Las cuentas de MySQL y las cuentas de acceso al sistema son distintas.
-Cada computadora tiene sus propios datos; Git comparte los archivos SQL, no
-los registros de la base de datos.
+Para una prueba local con el servidor de desarrollo de PHP, ejecutar
+`php -S 127.0.0.1:8000` desde la raíz del proyecto y abrir
+`http://127.0.0.1:8000/`.
+
+Las cuentas de MySQL y las cuentas de acceso al sistema son distintas. Los
+datos y las contraseñas de demostración están pensados para pruebas locales.
+
+## Recorrido de demostración
+
+1. Abrir **Ver eventos** sin iniciar sesión y probar **Solo disponibles**.
+2. Crear una cuenta pública e iniciar sesión. Desde **Mi cuenta**, volver al
+   catálogo, elegir un evento con cupos abiertos y pulsar **Solicitar cupo**.
+   Si vencieron los plazos de los eventos de ejemplo, crear un evento con
+   fecha y plazo futuros desde el panel de administrador.
+3. Confirmar y verificar el estado **Confirmada** en **Mis inscripciones**.
+4. Como administrador, cancelar esa inscripción desde el panel. Al volver a
+   la cuenta pública, verificar que figure **Cancelada**.
+
+![Catálogo público de eventos](docs/capturas/catalogo.png)
+
+![Pantalla de solicitud con fecha, lugar y cupos del evento](docs/capturas/solicitar-cupo.png)
 
 ## Cómo funciona el acceso
 
@@ -176,8 +225,10 @@ sesión usa esa misma raíz, también cuando se accede desde `eventos/`.
 
 ## Documentación adicional
 
-- `docs/flujo-lista-espera.md` registra la evaluación y la decisión sobre la
-  aprobación manual y la lista de espera (issue #18).
+- [Historial de cambios](CHANGELOG.md).
+- [Plan de releases y backlog](docs/PLAN.md).
+- [Tablas y relaciones de la base de datos](docs/base-de-datos.md).
+- [Evaluación de aprobación manual y lista de espera](docs/flujo-lista-espera.md).
 
 ## Verificación
 
@@ -193,11 +244,9 @@ php tests/inscripciones.php
 Estas pruebas verifican validación de eventos y participantes, restricciones por
 rol, CSRF, eliminación mediante POST, escape de HTML y rutas de sesión desde
 subcarpetas. Requieren MySQL con el esquema actualizado y permiso `CREATE TEMPORARY TABLES`.
-Usan cuentas en tablas temporales sin modificar los usuarios reales. La prueba
-del último cupo y la de autoinscripción crean un evento, participantes y una
-inscripción temporales en las tablas reales, y los eliminan al terminar. Las
-operaciones completas de alta, consulta, edición y eliminación deben probarse
-además con la base local configurada y el esquema importado.
+Ejecutar las pruebas en una base de desarrollo. Las pruebas de solicitud y
+concurrencia crean cuentas, eventos, participantes e inscripciones de prueba y
+los eliminan al terminar.
 
 ## Reparto y acuerdos de integración
 

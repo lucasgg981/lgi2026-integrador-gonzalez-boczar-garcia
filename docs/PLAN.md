@@ -103,3 +103,9 @@ Cada fila enlaza a su Issue de GitHub. El Issue describe la tarea, los criterios
 - En el sprint 1, integrar el registro y su migración antes de cerrar la solicitud de cupos. El catálogo puede avanzar en paralelo con rutas públicas y una consulta de solo lectura.
 - Probar en `main` la instalación limpia, una actualización desde el MVP, los dos roles de personal, el recorrido de usuario público y la disputa del último cupo.
 - En cada cierre, actualizar el changelog con los Issues incluidos, etiquetar el commit revisado y publicar su GitHub Release. Escribir después una retro breve con lo que salió bien, lo que falló y el cambio acordado para el siguiente sprint.
+
+## Cierre de v1.1.0
+
+- Salió bien. El catálogo público, el registro, la solicitud de cupos y la consulta propia quedaron integrados. Se completó la guía de instalación y la documentación de la base.
+- Surgió un aviso que podía seguir mostrando «Confirmada» al volver a una inscripción cancelada. Se corrigió y se agregó una verificación del autor de la autoinscripción con una cuenta de prueba propia.
+- Para una siguiente etapa quedan los cupos en vivo, el control de superposición de lugares y la aprobación con lista de espera. El alcance de esta entrega queda en v1.1.0.
