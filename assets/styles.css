@@ -102,8 +102,58 @@ form.filtros-catalogo {
     accent-color: #126b62;
 }
 
+.cabecera-solicitud { margin-bottom: 24px; }
+.cabecera-solicitud a { color: #126b62; font-weight: 600; text-underline-offset: 3px; }
+
+.panel-solicitud .detalle-evento {
+    margin: 0 0 20px;
+    padding: clamp(16px, 4vw, 24px);
+    border: 1px solid #d8e2e5;
+    border-radius: 12px;
+    background: #f7faf9;
+}
+
+.encabezado-evento-solicitud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.encabezado-evento-solicitud h2 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+
+.estado-solicitud {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 16px;
+    background: #eef1f3;
+    color: #526770;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.estado-solicitud-disponible { background: #e4f2ee; color: #126b62; }
+.estado-solicitud-completo { background: #fdf1dc; color: #754609; }
+
+.panel-solicitud .datos-evento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin: 16px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid #d8e2e5;
+}
+
+.panel-solicitud .datos-evento dt { color: #526770; font-size: .85rem; }
+.panel-solicitud .datos-evento dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.formulario-solicitud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.formulario-solicitud .nota { margin: 0; }
+
 @media (max-width: 520px) {
     body { padding: 20px 12px; }
     .login, .panel { margin: 12px auto; padding: 24px; }
     .cabecera { align-items: flex-start; flex-direction: column; }
+    .panel-solicitud .datos-evento { grid-template-columns: minmax(0, 1fr); }
+    .formulario-solicitud button { width: 100%; }
 }

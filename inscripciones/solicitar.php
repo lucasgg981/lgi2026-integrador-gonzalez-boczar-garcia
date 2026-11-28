@@ -67,6 +67,12 @@ try {
 }
 
 $estado = estado_evento($evento);
+$etiqueta_estado = match ($estado) {
+    'disponible' => 'Inscripción abierta',
+    'completo' => 'Sin cupos',
+    'cerrado' => 'Inscripción cerrada',
+};
+$version_estilos = substr(hash_file('sha256', __DIR__ . '/../assets/styles.css'), 0, 12);
 ?>
 <!doctype html>
 <html lang="es">
@@ -74,11 +80,11 @@ $estado = estado_evento($evento);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Solicitar cupo | Eventos y cursos</title>
-    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="stylesheet" href="../assets/styles.css?v=<?= $version_estilos ?>">
 </head>
 <body>
     <main class="panel panel-solicitud">
-        <header class="cabecera">
+        <header class="cabecera cabecera-solicitud">
             <p class="etiqueta">Eventos y cursos</p>
             <a href="mis-inscripciones.php">Mis inscripciones</a>
         </header>
@@ -86,11 +92,14 @@ $estado = estado_evento($evento);
         <p class="descripcion">Revisá los datos del evento antes de confirmar tu solicitud.</p>
 
         <article class="detalle-evento">
-            <h2><?= escapar($evento['titulo']) ?></h2>
+            <div class="encabezado-evento-solicitud">
+                <h2><?= escapar($evento['titulo']) ?></h2>
+                <span class="estado-solicitud estado-solicitud-<?= escapar($estado) ?>"><?= escapar($etiqueta_estado) ?></span>
+            </div>
             <dl class="datos-evento">
                 <div>
                     <dt>Fecha del evento</dt>
-                    <dd><?= escapar($evento['fecha_evento']) ?></dd>
+                    <dd><?= escapar(date('d/m/Y H:i', strtotime($evento['fecha_evento']))) ?></dd>
                 </div>
                 <div>
                     <dt>Lugar</dt>
@@ -98,15 +107,11 @@ $estado = estado_evento($evento);
                 </div>
                 <div>
                     <dt>Límite de inscripción</dt>
-                    <dd><?= escapar($evento['fecha_limite_inscripcion']) ?></dd>
+                    <dd><?= escapar(date('d/m/Y H:i', strtotime($evento['fecha_limite_inscripcion']))) ?></dd>
                 </div>
                 <div>
                     <dt>Cupos disponibles</dt>
                     <dd><?= max(0, (int) $evento['cupos_disponibles']) ?> de <?= (int) $evento['cupo_maximo'] ?></dd>
-                </div>
-                <div>
-                    <dt>Estado</dt>
-                    <dd><span class="insignia insignia-<?= escapar($estado) ?>"><?= escapar($estado) ?></span></dd>
                 </div>
             </dl>
         </article>
@@ -126,8 +131,8 @@ $estado = estado_evento($evento);
             <form class="formulario-solicitud" method="post" action="solicitar.php">
                 <input type="hidden" name="csrf" value="<?= escapar(token_csrf()) ?>">
                 <input type="hidden" name="id_evento" value="<?= (int) $evento['id_evento'] ?>">
-                <p class="nota">Al confirmar, tu plaza queda reservada y descuenta un cupo del evento.</p>
                 <button type="submit">Confirmar solicitud</button>
+                <p class="nota">Al confirmar, reservás un cupo en este evento.</p>
             </form>
         <?php elseif ($estado === 'completo'): ?>
             <p class="aviso" role="status">Ese evento ya no tiene cupos disponibles.</p>
