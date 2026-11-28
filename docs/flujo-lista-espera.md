@@ -59,7 +59,7 @@ abierto, e informa el resultado en el momento. Un circuito de aprobación manual
 en el backlog.
 
 Motivos:
-- Ya está implementada, probada y en producción en `main` (issues #12 y #16).
+- La confirmación automática está integrada en `main` y se entrega en v1.1.0 (issue #12).
 - El esfuerzo y el riesgo de introducir la opción B o C superan el beneficio para
   esta entrega, sobre todo por la concurrencia en la promoción de cupos.
 - La columna `estado` queda preparada para incorporar `'pendiente'` más adelante sin

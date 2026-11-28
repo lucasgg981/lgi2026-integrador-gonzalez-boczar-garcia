@@ -47,8 +47,8 @@ try {
             );
 
             if ($resultado === '') {
-                $mensaje = 'Tu solicitud quedó confirmada para "' . $evento['titulo'] . '".';
-                header('Location: mis-inscripciones.php?mensaje=' . urlencode($mensaje), true, 303);
+                $_SESSION['solicitud_confirmada'] = $id_evento;
+                header('Location: mis-inscripciones.php', true, 303);
                 exit;
             }
 
