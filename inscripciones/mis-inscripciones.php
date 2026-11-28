@@ -14,10 +14,20 @@ if ($id_participante === false) {
 
 $error = '';
 $inscripciones = [];
-$mensaje = is_string($_GET['mensaje'] ?? null) ? $_GET['mensaje'] : '';
+$mensaje = '';
+$evento_confirmado = $_SESSION['solicitud_confirmada'] ?? null;
 
 try {
     $inscripciones = inscripciones_de_participante(conectar_db(), $id_participante);
+    unset($_SESSION['solicitud_confirmada']);
+    if ($evento_confirmado !== null) {
+        foreach ($inscripciones as $inscripcion) {
+            if ((int) $inscripcion['id_evento'] === $evento_confirmado && $inscripcion['estado'] === 'activa') {
+                $mensaje = 'Tu solicitud quedó confirmada para "' . $inscripcion['titulo'] . '".';
+                break;
+            }
+        }
+    }
 } catch (PDOException | RuntimeException $exception) {
     if (PHP_SAPI !== 'cli') { error_log('Error al consultar las inscripciones propias: ' . $exception->getMessage()); }
     $error = 'No pudimos consultar tus inscripciones. Intentá nuevamente más tarde.';

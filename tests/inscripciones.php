@@ -23,12 +23,14 @@ if (($argv[1] ?? '') === '--peticion') {
     $_SESSION['csrf'] = 'token-de-prueba';
     if (isset($caso['rol'])) {
         $_SESSION['usuario'] = [
-            'id_usuario' => 1, 'nombre' => 'Prueba', 'apellido' => 'Local',
+            'id_usuario' => $caso['usuario_real'] ?? 1, 'nombre' => 'Prueba', 'apellido' => 'Local',
             'email' => 'prueba@eventos.local', 'rol' => $caso['rol'], 'version_sesion' => 1,
         ];
     }
     session_write_close();
-    require __DIR__ . '/preparar_usuario.php';
+    if (!isset($caso['usuario_real'])) {
+        require __DIR__ . '/preparar_usuario.php';
+    }
 
     ob_start();
     register_shutdown_function(function (): void {
@@ -74,6 +76,7 @@ if (($argv[1] ?? '') === '--cupo') {
 require $raiz . '/includes/database.php';
 require $raiz . '/includes/inscripciones.php';
 require $raiz . '/includes/solicitudes.php';
+require $raiz . '/includes/usuarios.php';
 
 function comprobar(bool $condicion, string $mensaje): void
 {
@@ -207,14 +210,10 @@ function prueba_ultimo_cupo(string $directorio): void
 function prueba_solicitud_exitosa(string $sesiones): void
 {
     $conexion = conectar_db();
-    // La clave foránea de inscripciones apunta a la tabla real de usuarios.
-    if ((int) $conexion->query('SELECT COUNT(*) FROM usuarios WHERE id_usuario = 1')->fetchColumn() === 0) {
-        return;
-    }
-
     $sufijo = bin2hex(random_bytes(4));
     $id_evento = null;
     $id_participante = null;
+    $id_usuario = null;
 
     try {
         $insertar = $conexion->prepare(
@@ -231,14 +230,21 @@ function prueba_solicitud_exitosa(string $sesiones): void
         ]);
         $id_evento = (int) $conexion->lastInsertId();
 
-        $conexion->prepare('INSERT INTO participantes (nombre, apellido, email) VALUES (?, ?, ?)')
-            ->execute(['Solicitud', 'Prueba', 'solicitud-' . $sufijo . '@eventos.local']);
-        $id_participante = (int) $conexion->lastInsertId();
+        $correo = 'solicitud-' . $sufijo . '@eventos.local';
+        registrar_cuenta_publica($conexion, [
+            'nombre' => 'Solicitud', 'apellido' => 'Prueba', 'email' => $correo, 'clave' => 'Prueba12345!',
+        ]);
+        $consulta = $conexion->prepare('SELECT id_usuario, id_participante FROM usuarios WHERE email = ?');
+        $consulta->execute([$correo]);
+        $cuenta = $consulta->fetch();
+        comprobar($cuenta !== false, 'Falta la cuenta pública de prueba.');
+        $id_usuario = (int) $cuenta['id_usuario'];
+        $id_participante = (int) $cuenta['id_participante'];
 
         $respuesta = peticion([
             'archivo' => 'inscripciones/solicitar.php',
             'rol' => 'usuario',
-            'id_participante' => $id_participante,
+            'usuario_real' => $id_usuario,
             'metodo' => 'POST',
             'post' => ['id_evento' => (string) $id_evento, 'csrf' => 'token-de-prueba'],
         ], $sesiones);
@@ -249,9 +255,9 @@ function prueba_solicitud_exitosa(string $sesiones): void
         $consulta = $conexion->prepare(
             "SELECT COUNT(*) FROM inscripciones
              WHERE id_participante = :participante AND id_evento = :evento
-               AND id_usuario = 1 AND estado = 'activa'"
+               AND id_usuario = :usuario AND estado = 'activa'"
         );
-        $consulta->execute(['participante' => $id_participante, 'evento' => $id_evento]);
+        $consulta->execute(['participante' => $id_participante, 'evento' => $id_evento, 'usuario' => $id_usuario]);
         comprobar(
             (int) $consulta->fetchColumn() === 1,
             'La autoinscripción debe guardar la cuenta pública que la realizó.'
@@ -263,6 +269,9 @@ function prueba_solicitud_exitosa(string $sesiones): void
         }
         if ($id_evento !== null) {
             $conexion->prepare('DELETE FROM eventos WHERE id_evento = :evento')->execute(['evento' => $id_evento]);
+        }
+        if ($id_usuario !== null) {
+            $conexion->prepare('DELETE FROM usuarios WHERE id_usuario = :id')->execute(['id' => $id_usuario]);
         }
         if ($id_participante !== null) {
             $conexion->prepare('DELETE FROM participantes WHERE id_participante = :id')->execute(['id' => $id_participante]);
