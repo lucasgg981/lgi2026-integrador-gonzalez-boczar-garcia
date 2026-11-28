@@ -43,6 +43,7 @@ if ($filtro_disponible) {
 }
 
 $usuario = usuario_actual();
+$version_estilos = substr(hash_file('sha256', __DIR__ . '/assets/styles.css'), 0, 12);
 ?>
 <!doctype html>
 <html lang="es">
@@ -50,20 +51,22 @@ $usuario = usuario_actual();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Catálogo de eventos | Eventos y cursos</title>
-    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/styles.css?v=<?= $version_estilos ?>">
 </head>
 <body>
     <main class="panel panel-catalogo">
-        <header class="cabecera">
+        <header class="cabecera cabecera-catalogo">
             <p class="etiqueta">Eventos y cursos</p>
-            <?php if ($usuario !== null): ?>
-                <a href="<?= escapar(ruta_panel($usuario['rol'])) ?>">Volver al panel</a>
-                <?php if ($usuario['rol'] === 'usuario'): ?>
-                    <a href="<?= escapar(ruta_aplicacion('inscripciones/mis-inscripciones.php')) ?>">Mis inscripciones</a>
+            <nav class="enlaces-catalogo" aria-label="Navegación del catálogo">
+                <?php if ($usuario !== null): ?>
+                    <a href="<?= escapar(ruta_panel($usuario['rol'])) ?>">Volver al panel</a>
+                    <?php if ($usuario['rol'] === 'usuario'): ?>
+                        <a href="<?= escapar(ruta_aplicacion('inscripciones/mis-inscripciones.php')) ?>">Mis inscripciones</a>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <a href="<?= escapar(ruta_aplicacion('index.php')) ?>">Iniciar sesión</a>
                 <?php endif; ?>
-            <?php else: ?>
-                <a href="<?= escapar(ruta_aplicacion('index.php')) ?>">Iniciar sesión</a>
-            <?php endif; ?>
+            </nav>
         </header>
         <h1>Catálogo de eventos</h1>
         <p class="descripcion">Consultá los eventos disponibles y solicitá tu cupo.</p>
@@ -97,9 +100,9 @@ $usuario = usuario_actual();
                         <?php foreach ($eventos as $evento): ?>
                             <tr>
                                 <td><?= escapar($evento['titulo']) ?></td>
-                                <td><?= escapar($evento['fecha_evento']) ?></td>
+                                <td class="fecha-catalogo"><?= escapar($evento['fecha_evento']) ?></td>
                                 <td><?= escapar($evento['lugar']) ?></td>
-                                <td><?= escapar($evento['fecha_limite_inscripcion']) ?></td>
+                                <td class="fecha-catalogo"><?= escapar($evento['fecha_limite_inscripcion']) ?></td>
                                 <td><?= escapar($evento['estado']) ?></td>
                                 <td>
                                     <?php if ($evento['estado'] !== 'disponible'): ?>
