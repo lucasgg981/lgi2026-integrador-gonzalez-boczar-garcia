@@ -41,11 +41,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Crear cuenta | Eventos y cursos</title>
-    <link rel="stylesheet" href="assets/styles.css">
+    <?php require __DIR__ . '/includes/estilos.php'; ?>
 </head>
 <body>
+    <?php require __DIR__ . '/includes/navegacion.php'; ?>
     <main class="login">
-        <p class="etiqueta">Eventos y cursos</p>
         <h1>Crear cuenta</h1>
         <?php if ($error !== ''): ?>
             <p class="error" role="alert"><?= escapar($error) ?></p>

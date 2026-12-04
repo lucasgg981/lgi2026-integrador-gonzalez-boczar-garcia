@@ -62,14 +62,12 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Editar participante | Eventos y cursos</title>
-    <link rel="stylesheet" href="../assets/styles.css">
+    <?php require __DIR__ . '/../includes/estilos.php'; ?>
 </head>
 <body>
+    <?php require __DIR__ . '/../includes/navegacion.php'; ?>
     <main class="panel">
-        <header class="cabecera">
-            <p class="etiqueta">Eventos y cursos</p>
-            <a href="index.php">Volver al listado</a>
-        </header>
+        <p class="enlace-volver"><a href="index.php">Volver al listado</a></p>
         <h1>Editar participante</h1>
         <?php if ($error !== ''): ?>
             <p class="error" role="alert"><?= escapar($error) ?></p>

@@ -53,7 +53,32 @@ button:hover, .boton:hover { background: #0c514a; }
 input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #227bd1; outline-offset: 3px; }
 .secundario { background: white; color: #126b62; }
 .secundario:hover { background: #e8f4f1; }
-.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
+.barra-navegacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    border: 1px solid #d8e2e5;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.barra-navegacion nav { flex: 1; min-width: 0; }
+.barra-navegacion ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.barra-navegacion a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: #34505a;
+    font-weight: 600;
+    text-decoration: none;
+}
+.barra-navegacion a:hover, .barra-navegacion a[aria-current="page"] { color: #126b62; background: #e4f2ee; }
+.barra-navegacion button { padding: 8px 12px; }
+.enlace-volver { margin-bottom: 16px; }
 .rol { display: inline-block; padding: 4px 12px; border-radius: 20px; background: #e4f2ee; color: #126b62; font-size: .85rem; }
 .estado { padding: 24px; border: 1px solid #d8e2e5; border-radius: 10px; }
 .estado p { margin-bottom: 0; }
@@ -75,9 +100,6 @@ th { background: #e8f4f1; }
 .buscador input { flex: 1 1 240px; width: auto; }
 
 .panel-catalogo { max-width: 1040px; }
-.cabecera-catalogo { flex-wrap: wrap; margin-bottom: 24px; }
-.enlaces-catalogo { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.enlaces-catalogo a { color: #126b62; font-weight: 600; text-underline-offset: 3px; }
 .fecha-catalogo { white-space: nowrap; }
 
 form.filtros-catalogo {
@@ -101,9 +123,6 @@ form.filtros-catalogo {
     margin: 0;
     accent-color: #126b62;
 }
-
-.cabecera-solicitud { margin-bottom: 24px; }
-.cabecera-solicitud a { color: #126b62; font-weight: 600; text-underline-offset: 3px; }
 
 .panel-solicitud .detalle-evento {
     margin: 0 0 20px;
@@ -150,10 +169,72 @@ form.filtros-catalogo {
 .formulario-solicitud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .formulario-solicitud .nota { margin: 0; }
 
+.panel-calendario { max-width: 960px; }
+.calendario-mes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.calendario-mes h2 { order: -1; margin: 0; font-size: 1.3rem; }
+.calendario-mes nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.calendario-mes .boton { padding: 8px 10px; font-size: .875rem; }
+.calendario-hoy, .calendario-evento-acciones a { color: #126b62; font-weight: 600; text-underline-offset: 3px; }
+.calendario-grilla { table-layout: fixed; font-variant-numeric: tabular-nums; }
+.calendario-grilla th, .calendario-grilla td { padding: 0; border: 1px solid #d8e2e5; }
+.calendario-grilla th { padding: 8px 0; text-align: center; }
+.calendario-grilla td > time, .calendario-grilla td > a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    min-height: 54px;
+    padding: 6px 8px;
+}
+.calendario-grilla td > a { background: #edf7f3; color: #0c514a; font-weight: 700; text-decoration: none; }
+.calendario-grilla td > a:hover { background: #d5ede5; }
+.calendario-dia-actual time { font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.calendario-fuera-de-mes { background: #f4f7f7; }
+.calendario-cantidad {
+    min-width: 1.35em;
+    padding: 0 4px;
+    border-radius: 12px;
+    background: #126b62;
+    color: white;
+    font-size: .75rem;
+    text-align: center;
+}
+.calendario-agenda { margin: 24px 0 0; }
+.calendario-dia + .calendario-dia { margin-top: 24px; }
+.calendario-dia { scroll-margin-top: 16px; }
+.calendario-dia:target h2 { color: #126b62; }
+.calendario-dia ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.calendario-evento {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: 8px 20px;
+    padding: 12px 16px;
+    border: 1px solid #d8e2e5;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+.calendario-evento h3 { margin: 0; font-size: 1rem; }
+.calendario-evento p { margin: 4px 0 0; color: #526770; font-size: .9rem; }
+.calendario-evento-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
 @media (max-width: 520px) {
     body { padding: 20px 12px; }
     .login, .panel { margin: 12px auto; padding: 24px; }
-    .cabecera { align-items: flex-start; flex-direction: column; }
+    .barra-navegacion { justify-content: space-between; gap: 8px; padding: 10px; }
+    .barra-navegacion nav { flex: 1 0 100%; order: 1; }
+    .barra-navegacion a { padding: 6px 8px; }
     .panel-solicitud .datos-evento { grid-template-columns: minmax(0, 1fr); }
     .formulario-solicitud button { width: 100%; }
+    .panel-calendario { padding: 16px; }
+    .calendario-grilla th { font-size: .8rem; }
+    .calendario-grilla td > time, .calendario-grilla td > a {
+        flex-direction: column;
+        justify-content: flex-start;
+        min-height: 50px;
+        padding: 4px 1px;
+        font-size: .875rem;
+    }
 }

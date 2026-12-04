@@ -30,15 +30,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  FROM usuarios WHERE email = :email'
             );
             $consulta->execute(['email' => $email]);
-            $usuario = $consulta->fetch();
+            $cuenta = $consulta->fetch();
 
-            if ($usuario && (int) $usuario['activo'] === 1 && password_verify($clave, $usuario['clave_hash'])
-                && in_array($usuario['rol'], ['administrador', 'empleado', 'usuario'], true)) {
+            if ($cuenta && (int) $cuenta['activo'] === 1 && password_verify($clave, $cuenta['clave_hash'])
+                && in_array($cuenta['rol'], ['administrador', 'empleado', 'usuario'], true)) {
                 session_regenerate_id(true);
-                unset($usuario['clave_hash']);
-                $_SESSION['usuario'] = $usuario;
+                unset($cuenta['clave_hash']);
+                $_SESSION['usuario'] = $cuenta;
                 $_SESSION['csrf'] = bin2hex(random_bytes(32));
-                header('Location: ' . ruta_panel($usuario['rol']));
+                header('Location: ' . ruta_panel($cuenta['rol']));
                 exit;
             }
 
@@ -56,11 +56,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ingresar | Eventos y cursos</title>
-    <link rel="stylesheet" href="assets/styles.css">
+    <?php require __DIR__ . '/includes/estilos.php'; ?>
 </head>
 <body>
+    <?php require __DIR__ . '/includes/navegacion.php'; ?>
     <main class="login">
-        <p class="etiqueta">Eventos y cursos</p>
         <h1>Iniciar sesión</h1>
         <p class="descripcion">Ingresá con tu correo y contraseña.</p>
 
@@ -82,7 +82,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <button type="submit">Ingresar</button>
         </form>
         <p class="nota">¿Todavía no tenés cuenta? <a href="registro.php">Registrate</a>.</p>
-        <p><a href="<?= escapar(ruta_aplicacion('catalogo.php')) ?>">Ver eventos</a></p>
     </main>
 </body>
 </html>

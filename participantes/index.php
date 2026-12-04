@@ -44,14 +44,11 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Participantes | Eventos y cursos</title>
-    <link rel="stylesheet" href="../assets/styles.css">
+    <?php require __DIR__ . '/../includes/estilos.php'; ?>
 </head>
 <body>
+    <?php require __DIR__ . '/../includes/navegacion.php'; ?>
     <main class="panel panel-participantes">
-        <header class="cabecera">
-            <p class="etiqueta">Eventos y cursos</p>
-            <a href="<?= escapar(ruta_panel($usuario['rol'])) ?>">Volver al panel</a>
-        </header>
         <h1>Participantes</h1>
         <p class="descripcion">Registrá y buscá a las personas que se inscriben a los eventos.</p>
         <p><a class="boton" href="crear.php">Nuevo participante</a></p>

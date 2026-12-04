@@ -7,8 +7,9 @@ gestionar inscripciones. El catálogo es público y una persona puede
 registrarse, pedir un cupo y consultar sus propias inscripciones. El personal
 cuenta con paneles de administración y operación.
 
-El proyecto usa PHP con PDO, MySQL, HTML y CSS. Esta documentación corresponde
-a [v1.1.0](https://github.com/lucasgg981/lgi2026-integrador-gonzalez-boczar-garcia/releases/tag/v1.1.0).
+El proyecto usa PHP con PDO, MySQL, HTML y CSS. La guía de instalación usa el
+release [v1.1.0](https://github.com/lucasgg981/lgi2026-integrador-gonzalez-boczar-garcia/releases/tag/v1.1.0).
+Para probar los cambios posteriores, clonar `main` con la misma configuración de base.
 
 ## Preparar cada localhost
 
@@ -85,7 +86,7 @@ datos y las contraseñas de demostración están pensados para pruebas locales.
 
 ## Recorrido de demostración
 
-1. Abrir **Ver eventos** sin iniciar sesión y probar **Solo disponibles**.
+1. Abrir **Catálogo** sin iniciar sesión y probar **Solo disponibles**.
 2. Crear una cuenta pública e iniciar sesión. Desde **Mi cuenta**, volver al
    catálogo, elegir un evento con cupos abiertos y pulsar **Solicitar cupo**.
    Si vencieron los plazos de los eventos de ejemplo, crear un evento con
@@ -157,6 +158,14 @@ sesión usa esa misma raíz, también cuando se accede desde `eventos/`.
 - Los cupos disponibles se calculan restando las inscripciones de estado `activa`.
 - Las pantallas reutilizan `assets/styles.css` y muestran mensajes generales de
   error; el detalle técnico se registra en el log de PHP.
+
+### Menú y calendario
+
+- **Calendario** abre el mes actual. Usá **Anterior** y **Siguiente** para
+  cambiar de mes y elegí un día con eventos para consultar su horario, lugar,
+  reservas activas y cupos libres.
+- El administrador y el empleado pueden abrir **Ver reservas** desde cada
+  evento. Las cuentas públicas solo ven el estado de sus propias inscripciones.
 
 ## Usuarios del personal
 

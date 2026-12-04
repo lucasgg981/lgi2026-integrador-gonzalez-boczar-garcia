@@ -27,14 +27,11 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Eventos | Eventos y cursos</title>
-    <link rel="stylesheet" href="../assets/styles.css">
+    <?php require __DIR__ . '/../includes/estilos.php'; ?>
 </head>
 <body>
+    <?php require __DIR__ . '/../includes/navegacion.php'; ?>
     <main class="panel panel-eventos">
-        <header class="cabecera">
-            <p class="etiqueta">Eventos y cursos</p>
-            <a href="<?= escapar(ruta_panel($usuario['rol'])) ?>">Volver al panel</a>
-        </header>
         <h1>Eventos</h1>
         <?php if ($usuario['rol'] === 'administrador'): ?>
             <p><a class="boton" href="crear.php">Nuevo evento</a></p>

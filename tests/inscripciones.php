@@ -214,6 +214,9 @@ function prueba_solicitud_exitosa(string $sesiones): void
     $id_evento = null;
     $id_participante = null;
     $id_usuario = null;
+    $id_empleado = null;
+    $fecha_evento = new DateTimeImmutable('+10 days');
+    $titulo_evento = 'Prueba solicitud ' . $sufijo;
 
     try {
         $insertar = $conexion->prepare(
@@ -221,10 +224,10 @@ function prueba_solicitud_exitosa(string $sesiones): void
              VALUES (?, ?, ?, ?, ?, ?)'
         );
         $insertar->execute([
-            'Prueba solicitud ' . $sufijo,
+            $titulo_evento,
             'Evento temporal de la prueba de solicitud.',
             'Aula de prueba',
-            date('Y-m-d H:i:s', strtotime('+10 days')),
+            $fecha_evento->format('Y-m-d H:i:s'),
             date('Y-m-d H:i:s', strtotime('+5 days')),
             2,
         ]);
@@ -240,6 +243,15 @@ function prueba_solicitud_exitosa(string $sesiones): void
         comprobar($cuenta !== false, 'Falta la cuenta pública de prueba.');
         $id_usuario = (int) $cuenta['id_usuario'];
         $id_participante = (int) $cuenta['id_participante'];
+
+        $insertar = $conexion->prepare(
+            "INSERT INTO usuarios (nombre, apellido, email, clave_hash, rol) VALUES (?, ?, ?, ?, 'empleado')"
+        );
+        $insertar->execute([
+            'Empleado', 'Prueba', 'calendario-' . $sufijo . '@eventos.local',
+            password_hash('Prueba12345!', PASSWORD_BCRYPT, ['cost' => 4]),
+        ]);
+        $id_empleado = (int) $conexion->lastInsertId();
 
         $respuesta = peticion([
             'archivo' => 'inscripciones/solicitar.php',
@@ -262,6 +274,40 @@ function prueba_solicitud_exitosa(string $sesiones): void
             (int) $consulta->fetchColumn() === 1,
             'La autoinscripción debe guardar la cuenta pública que la realizó.'
         );
+
+        $calendario = ['archivo' => 'calendario.php', 'get' => ['mes' => $fecha_evento->format('Y-m')]];
+        $respuesta = peticion($calendario, $sesiones);
+        comprobar($respuesta['estado'] === 200, 'El calendario debe ser público.');
+        comprobar(str_contains($respuesta['salida'], $titulo_evento), 'Falta el evento del mes seleccionado.');
+        comprobar(str_contains($respuesta['salida'], '1 reserva activa · 1 de 2 cupos libres'), 'El calendario no refleja la reserva.');
+        comprobar(!str_contains($respuesta['salida'], 'Ver reservas'), 'El calendario público enlazó a reservas del personal.');
+
+        $respuesta = peticion(array_replace($calendario, [
+            'get' => ['mes' => $fecha_evento->modify('first day of next month')->format('Y-m')],
+        ]), $sesiones);
+        comprobar(!str_contains($respuesta['salida'], $titulo_evento), 'El evento apareció en otro mes.');
+
+        $respuesta = peticion($calendario + ['rol' => 'usuario', 'usuario_real' => $id_usuario], $sesiones);
+        comprobar(str_contains($respuesta['salida'], 'Tu reserva está confirmada'), 'Falta indicar la reserva propia.');
+        comprobar(!str_contains($respuesta['salida'], 'solicitar.php?id_evento=' . $id_evento . '"'), 'Se ofreció de nuevo un cupo ya reservado.');
+
+        $listado = ['archivo' => 'inscripciones/index.php', 'get' => ['id_evento' => (string) $id_evento]];
+        $respuesta = peticion($listado + ['rol' => 'usuario', 'usuario_real' => $id_usuario], $sesiones);
+        comprobar($respuesta['estado'] === 403, 'Una cuenta pública accedió a la lista de reservas del evento.');
+        $respuesta = peticion($listado + ['rol' => 'empleado', 'usuario_real' => $id_empleado], $sesiones);
+        comprobar(str_contains($respuesta['salida'], 'Reservas de <strong>' . $titulo_evento), 'El filtro no identificó el evento.');
+        comprobar(substr_count($respuesta['salida'], '<tr>') === 2, 'El filtro debe mostrar solo la inscripción de ese evento.');
+
+        $consulta = $conexion->prepare('SELECT id_inscripcion FROM inscripciones WHERE id_evento = ?');
+        $consulta->execute([$id_evento]);
+        $id_inscripcion = $consulta->fetchColumn();
+        peticion([
+            'archivo' => 'inscripciones/cancelar.php', 'rol' => 'administrador', 'metodo' => 'POST',
+            'post' => ['id' => (string) $id_inscripcion, 'id_evento' => (string) $id_evento, 'csrf' => 'token-de-prueba'],
+        ], $sesiones);
+        $respuesta = peticion($calendario + ['rol' => 'usuario', 'usuario_real' => $id_usuario], $sesiones);
+        comprobar(str_contains($respuesta['salida'], '0 reservas activas · 2 de 2 cupos libres'), 'La cancelación no devolvió el cupo al calendario.');
+        comprobar(str_contains($respuesta['salida'], 'Tu reserva está cancelada'), 'Falta el estado de la reserva cancelada.');
     } finally {
         if ($id_participante !== null && $id_evento !== null) {
             $conexion->prepare('DELETE FROM inscripciones WHERE id_participante = :participante AND id_evento = :evento')
@@ -272,6 +318,9 @@ function prueba_solicitud_exitosa(string $sesiones): void
         }
         if ($id_usuario !== null) {
             $conexion->prepare('DELETE FROM usuarios WHERE id_usuario = :id')->execute(['id' => $id_usuario]);
+        }
+        if ($id_empleado !== null) {
+            $conexion->prepare('DELETE FROM usuarios WHERE id_usuario = :id')->execute(['id' => $id_empleado]);
         }
         if ($id_participante !== null) {
             $conexion->prepare('DELETE FROM participantes WHERE id_participante = :id')->execute(['id' => $id_participante]);
@@ -429,7 +478,7 @@ try {
         }
     }
 
-    echo "OK: validación de inscripciones, permisos, CSRF, cancelación por POST, solicitudes propias, último cupo concurrente, escape HTML y sesiones en subcarpetas.\n";
+    echo "OK: validación de inscripciones, permisos, CSRF, cancelaciones, solicitudes, concurrencia, calendario y sesiones en subcarpetas.\n";
 } finally {
     foreach (glob($sesiones . '/*') as $archivo) {
         unlink($archivo);
