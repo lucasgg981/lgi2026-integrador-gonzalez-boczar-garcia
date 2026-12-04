@@ -18,6 +18,28 @@ function estado_evento(array $evento, ?int $ahora = null): string
     return 'disponible';
 }
 
+function eventos_para_catalogo(PDO $conexion, ?DateTimeImmutable $mes = null): array
+{
+    $sql = "SELECT e.id_evento, e.titulo, e.lugar, e.fecha_evento, e.fecha_limite_inscripcion, e.cupo_maximo,
+                   e.cupo_maximo - (
+                       SELECT COUNT(*) FROM inscripciones i
+                       WHERE i.id_evento = e.id_evento AND i.estado = 'activa'
+                   ) AS cupos_disponibles
+            FROM eventos e";
+    $parametros = [];
+    if ($mes !== null) {
+        $sql .= ' WHERE e.fecha_evento BETWEEN :desde AND :hasta';
+        $parametros = [
+            'desde' => $mes->format('Y-m-01 00:00:00'),
+            'hasta' => $mes->format('Y-m-t 23:59:59'),
+        ];
+    }
+    $consulta = $conexion->prepare($sql . ' ORDER BY e.fecha_evento, e.id_evento');
+    $consulta->execute($parametros);
+
+    return $consulta->fetchAll();
+}
+
 function evento_para_solicitud(PDO $conexion, int $id_evento): ?array
 {
     $consulta = $conexion->prepare(

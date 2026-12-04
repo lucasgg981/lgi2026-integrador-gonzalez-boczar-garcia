@@ -39,14 +39,11 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mis inscripciones | Eventos y cursos</title>
-    <link rel="stylesheet" href="../assets/styles.css">
+    <?php require __DIR__ . '/../includes/estilos.php'; ?>
 </head>
 <body>
+    <?php require __DIR__ . '/../includes/navegacion.php'; ?>
     <main class="panel panel-inscripciones">
-        <header class="cabecera">
-            <p class="etiqueta">Eventos y cursos</p>
-            <a href="<?= escapar(ruta_panel($usuario['rol'])) ?>">Volver a mi cuenta</a>
-        </header>
         <h1>Mis inscripciones</h1>
         <p class="descripcion">Acá ves únicamente las inscripciones de tu cuenta.</p>
 

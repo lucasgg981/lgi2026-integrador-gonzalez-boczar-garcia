@@ -39,7 +39,12 @@ try {
     $mensaje = 'No pudimos cancelar la inscripción. Intentá nuevamente más tarde.';
 }
 
-header('Location: index.php?mensaje=' . urlencode($mensaje));
+$parametros = ['mensaje' => $mensaje];
+$id_evento = filter_var($_POST['id_evento'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($id_evento !== false) {
+    $parametros['id_evento'] = $id_evento;
+}
+header('Location: index.php?' . http_build_query($parametros));
 exit;
 
 

@@ -72,7 +72,6 @@ $etiqueta_estado = match ($estado) {
     'completo' => 'Sin cupos',
     'cerrado' => 'Inscripción cerrada',
 };
-$version_estilos = substr(hash_file('sha256', __DIR__ . '/../assets/styles.css'), 0, 12);
 ?>
 <!doctype html>
 <html lang="es">
@@ -80,14 +79,11 @@ $version_estilos = substr(hash_file('sha256', __DIR__ . '/../assets/styles.css')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Solicitar cupo | Eventos y cursos</title>
-    <link rel="stylesheet" href="../assets/styles.css?v=<?= $version_estilos ?>">
+    <?php require __DIR__ . '/../includes/estilos.php'; ?>
 </head>
 <body>
+    <?php require __DIR__ . '/../includes/navegacion.php'; ?>
     <main class="panel panel-solicitud">
-        <header class="cabecera cabecera-solicitud">
-            <p class="etiqueta">Eventos y cursos</p>
-            <a href="mis-inscripciones.php">Mis inscripciones</a>
-        </header>
         <h1>Solicitar cupo</h1>
         <p class="descripcion">Revisá los datos del evento antes de confirmar tu solicitud.</p>
 
